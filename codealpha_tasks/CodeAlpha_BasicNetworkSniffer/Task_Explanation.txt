@@ -1,0 +1,282 @@
+# Task 1 – Packet Sniffer Using Scapy (Working Explanation)
+
+## Objective
+
+The objective of this program is to capture network packets and display useful information such as the source IP address, destination IP address, protocol type, and payload. This helps in understanding how data travels through a network and introduces the basics of packet analysis.
+
+---
+
+## Libraries Used
+
+```python
+from scapy.all import *
+```
+
+The Scapy library is imported to provide functions for capturing and analyzing network packets. It supports packet sniffing, protocol analysis, packet creation, and many other networking operations.
+
+---
+
+## Packet Counter
+
+```python
+packet_count = 0
+```
+
+A global variable named `packet_count` is initialized to keep track of the total number of packets captured during execution.
+
+---
+
+## Packet Analysis Function
+
+```python
+def packet_analysis(packet):
+```
+
+The `packet_analysis()` function is automatically called every time Scapy captures a packet. The captured packet is passed as the parameter named `packet`.
+
+---
+
+## Updating Packet Count
+
+```python
+global packet_count
+packet_count += 1
+```
+
+The global variable is accessed and incremented by one whenever a new packet is captured.
+
+---
+
+## Checking for an IP Layer
+
+```python
+if packet.haslayer(IP):
+```
+
+Not every network packet contains an IP layer. This statement checks whether the captured packet is an IP packet before extracting IP-related information.
+
+---
+
+## Displaying Packet Number
+
+```python
+print("Packet Number :", packet_count)
+```
+
+Displays the sequence number of the captured packet.
+
+Example:
+
+```
+Packet Number : 5
+```
+
+---
+
+## Displaying Source IP Address
+
+```python
+packet[IP].src
+```
+
+Retrieves the IP address of the sender (source device).
+
+Example:
+
+```
+Source IP : 192.168.0.102
+```
+
+---
+
+## Displaying Destination IP Address
+
+```python
+packet[IP].dst
+```
+
+Retrieves the IP address of the receiving device (destination).
+
+Example:
+
+```
+Destination IP : 142.250.183.14
+```
+
+---
+
+## Identifying the Protocol
+
+The program checks which transport-layer protocol is present.
+
+### TCP
+
+```python
+if packet.haslayer(TCP):
+```
+
+Displays:
+
+```
+Protocol : TCP
+```
+
+TCP is a reliable, connection-oriented protocol commonly used for web browsing, file transfers, and email.
+
+---
+
+### UDP
+
+```python
+elif packet.haslayer(UDP):
+```
+
+Displays:
+
+```
+Protocol : UDP
+```
+
+UDP is a faster, connectionless protocol used for DNS, video streaming, and online gaming.
+
+---
+
+### ICMP
+
+```python
+elif packet.haslayer(ICMP):
+```
+
+Displays:
+
+```
+Protocol : ICMP
+```
+
+ICMP is mainly used for network diagnostics and testing, such as the `ping` command.
+
+---
+
+### Other Protocols
+
+If none of the above protocols are found, the program displays the protocol number stored in the IP header.
+
+```python
+print(packet[IP].proto)
+```
+
+---
+
+## Displaying Payload
+
+```python
+if packet.haslayer(Raw):
+```
+
+Some packets contain actual application data called the payload.
+
+Examples include:
+
+* HTTP requests
+* DNS queries
+* Text messages
+* File data
+
+If a payload exists, the program attempts to convert it into readable text using UTF-8 decoding.
+
+```python
+packet[Raw].load.decode('utf-8', errors='ignore')
+```
+
+If decoding fails because the payload is binary or encrypted, the raw bytes are displayed instead.
+
+If no payload exists, the program prints:
+
+```
+Payload : No Payload
+```
+
+---
+
+## Capturing Packets
+
+```python
+sniff(prn=packet_analysis, count=10)
+```
+
+This is the main function of the program.
+
+### `sniff()`
+
+Captures packets from the selected network interface.
+
+### `prn=packet_analysis`
+
+Calls the `packet_analysis()` function every time a packet is captured.
+
+### `count=10`
+
+Stops capturing after 10 packets.
+
+The value can be increased to capture more packets.
+
+---
+
+# Program Flow
+
+```
+Start Program
+      │
+      ▼
+Initialize packet counter
+      │
+      ▼
+Begin packet sniffing
+      │
+      ▼
+Capture one packet
+      │
+      ▼
+Check whether it contains an IP layer
+      │
+      ▼
+Extract Source IP
+      │
+      ▼
+Extract Destination IP
+      │
+      ▼
+Identify Protocol (TCP/UDP/ICMP)
+      │
+      ▼
+Display Payload (if available)
+      │
+      ▼
+Increase Packet Counter
+      │
+      ▼
+Repeat until 10 packets are captured
+      │
+      ▼
+Program Ends
+```
+
+---
+
+# Sample Output
+
+```
+==================================================
+Packet Number : 1
+Source IP     : 192.168.0.102
+Destination IP: 142.250.183.14
+Protocol      : TCP
+Payload:
+GET / HTTP/1.1
+```
+
+---
+
+# Conclusion
+
+This program demonstrates the basic working of a packet sniffer using the Scapy library. It captures live network packets, extracts important information such as source IP, destination IP, protocol, and payload, and displays the information in a readable format. The program provides a simple introduction to network traffic analysis and helps understand how different network protocols communicate over a computer network.
